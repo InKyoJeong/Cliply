@@ -44,6 +44,7 @@ final class PopupPanelController {
 
     private func show(relativeTo anchor: NSStatusBarButton?) {
         onWillShow?()
+        PasteService.rememberFrontmostApp()
 
         // Rebuild the content fresh on every open so the search field, selection
         // and list always reflect the current history (no stale state).

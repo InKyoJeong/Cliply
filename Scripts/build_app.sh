@@ -21,8 +21,17 @@ cp "$BIN" "$APP/Contents/MacOS/Cliply"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
-# Ad-hoc sign so macOS lets it run locally without Gatekeeper complaints.
-codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
+# Sign with a stable identity so the Accessibility permission (needed for
+# auto-paste) survives rebuilds. Ad-hoc signatures change every build, which
+# makes macOS forget the permission. Override with CLIPLY_SIGN_IDENTITY.
+IDENTITY="${CLIPLY_SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development: .*/ {print $2}' | while read -r id; do security find-certificate -c "$id" -p | openssl x509 -noout -subject | grep -q 'OU=ZK9Y296K5C' && echo "$id" && break; done)}"
+if [[ -n "$IDENTITY" ]]; then
+    codesign --force --deep --sign "$IDENTITY" "$APP"
+    echo "Signed with: $IDENTITY"
+else
+    codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true
+    echo "Signed ad-hoc (Accessibility permission resets on each rebuild)"
+fi
 
 echo "Built $APP"
 echo "Run it with:  open \"$APP\""

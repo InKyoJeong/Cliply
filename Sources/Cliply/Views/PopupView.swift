@@ -93,8 +93,7 @@ struct PopupView: View {
 
     private func activateSelection() {
         guard results.indices.contains(selection) else { return }
-        ClipboardWriter.write(results[selection])
-        close()
+        PasteService.paste(results[selection]) { close() }
     }
 
     private func close() {
