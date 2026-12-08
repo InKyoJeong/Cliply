@@ -7,6 +7,10 @@ struct PopupView: View {
     @State private var query = ""
     @State private var selection = 0
     @State private var window: NSWindow?
+    /// Last mouse position that moved the selection. Arrow-key scrolling slides
+    /// rows under a still cursor and fires hover events; we ignore those so the
+    /// keyboard selection doesn't jump back to whatever is under the mouse.
+    @State private var lastHoverPoint: NSPoint?
     @FocusState private var searchFocused: Bool
 
     private var results: [ClipItem] {
@@ -57,6 +61,9 @@ struct PopupView: View {
                     ForEach(Array(results.enumerated()), id: \.element.id) { index, item in
                         ClipRowView(item: item, isSelected: index == selection, query: query)
                             .id(item.id)
+                            .onContinuousHover { phase in
+                                if case .active = phase { hover(index) }
+                            }
                             .onTapGesture { selection = index; activateSelection() }
                     }
                 }
@@ -89,6 +96,13 @@ struct PopupView: View {
     private func move(_ delta: Int) {
         guard !results.isEmpty else { return }
         selection = min(max(selection + delta, 0), results.count - 1)
+    }
+
+    private func hover(_ index: Int) {
+        let point = NSEvent.mouseLocation
+        defer { lastHoverPoint = point }
+        guard let last = lastHoverPoint, last != point else { return }
+        selection = index
     }
 
     private func activateSelection() {
