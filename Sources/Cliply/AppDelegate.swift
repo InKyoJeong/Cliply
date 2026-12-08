@@ -32,6 +32,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setUpStatusItem()
     }
 
+    /// Opening the app again (Finder, Spotlight, `open`) shows the popup
+    /// instead of an empty window.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        panel?.toggle(relativeTo: statusItem?.button)
+        return false
+    }
+
     private func setUpStatusItem() {
         let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         statusItem.button?.image = NSImage(

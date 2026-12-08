@@ -6,9 +6,11 @@ struct CliplyApp: App {
 
     var body: some Scene {
         // The UI is driven by a manually managed status item and a floating
-        // panel (see AppDelegate). This empty Settings scene just satisfies the
-        // App protocol's requirement for at least one scene.
-        Settings {
+        // panel (see AppDelegate). The App protocol needs at least one scene;
+        // a never-inserted MenuBarExtra satisfies it without creating any
+        // window. (An empty Settings scene showed up as a blank
+        // "Cliply Settings" window on relaunch/reopen.)
+        MenuBarExtra("Cliply", systemImage: "doc.on.clipboard", isInserted: .constant(false)) {
             EmptyView()
         }
     }
